@@ -25,6 +25,13 @@ class RegisterAPI(generics.GenericAPIView):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         user = serializer.save()
+        
+        # Create profile based on role
+        if user.role == 'student':
+            Student.objects.create(user=user, class_name='', roll_number='')
+        elif user.role == 'teacher':
+            Teacher.objects.create(user=user, subject='', qualification='')
+        
         return Response({
             "user": UserSerializer(user, context=self.get_serializer_context()).data,
             "message": "User created successfully. You can now login."

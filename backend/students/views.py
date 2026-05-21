@@ -20,4 +20,8 @@ class StudentProfileAPI(generics.RetrieveAPIView):
     serializer_class = StudentSerializer
 
     def get_object(self):
-        return Student.objects.get(user=self.request.user)
+        try:
+            return Student.objects.get(user=self.request.user)
+        except Student.DoesNotExist:
+            # Create profile if it doesn't exist
+            return Student.objects.create(user=self.request.user, class_name='', roll_number='')
